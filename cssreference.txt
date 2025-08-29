@@ -1,0 +1,649 @@
+import React, { useState, createContext, useContext } from 'react';
+import { Moon, Sun, Plus, User, Briefcase, ArrowLeft, Edit2, Eye } from 'lucide-react';
+
+// Theme Context
+const ThemeContext = createContext();
+
+// Employee Context
+const EmployeeContext = createContext();
+
+// Navigation Context
+const NavigationContext = createContext();
+
+// Theme Provider
+const ThemeProvider = ({ children }) => {
+  const [isDark, setIsDark] = useState(false);
+
+  const toggleTheme = () => {
+    setIsDark(!isDark);
+  };
+
+  return (
+    <ThemeContext.Provider value={{ isDark, toggleTheme }}>
+      <div className={isDark ? 'dark' : ''}>
+        {children}
+      </div>
+    </ThemeContext.Provider>
+  );
+};
+
+// Employee Provider
+const EmployeeProvider = ({ children }) => {
+  const [employees, setEmployees] = useState([
+    { id: 1, name: 'John Doe', position: 'Manager' },
+    { id: 2, name: 'Jane Smith', position: 'Developer' },
+    { id: 3, name: 'Mike Johnson', position: 'Designer' },
+    { id: 4, name: 'Sarah Wilson', position: 'Product Manager' },
+    { id: 5, name: 'David Brown', position: 'Senior Developer' },
+    { id: 6, name: 'Emily Davis', position: 'UX Designer' },
+    { id: 7, name: 'Robert Taylor', position: 'DevOps Engineer' },
+    { id: 8, name: 'Lisa Anderson', position: 'Marketing Specialist' },
+    { id: 9, name: 'Chris Martinez', position: 'Data Analyst' },
+    { id: 10, name: 'Amanda Garcia', position: 'HR Coordinator' },
+    { id: 11, name: 'Kevin Lee', position: 'Backend Developer' },
+    { id: 12, name: 'Jennifer White', position: 'Quality Assurance' },
+    { id: 13, name: 'Michael Thompson', position: 'Frontend Developer' },
+    { id: 14, name: 'Rachel Clark', position: 'Business Analyst' },
+    { id: 15, name: 'James Rodriguez', position: 'Systems Administrator' },
+  ]);
+
+  const addEmployee = (employee) => {
+    const newEmployee = {
+      id: Date.now(),
+      ...employee
+    };
+    setEmployees([...employees, newEmployee]);
+  };
+
+  const updateEmployee = (id, updatedData) => {
+    setEmployees(prev =>
+      prev.map(emp => emp.id === id ? { ...emp, ...updatedData } : emp)
+    );
+  };
+
+  return (
+    <EmployeeContext.Provider value={{ employees, addEmployee, updateEmployee }}>
+      {children}
+    </EmployeeContext.Provider>
+  );
+};
+
+// Navigation Provider
+const NavigationProvider = ({ children }) => {
+  const [currentPage, setCurrentPage] = useState('home');
+
+  const navigateTo = (page) => {
+    setCurrentPage(page);
+  };
+
+  return (
+    <NavigationContext.Provider value={{ currentPage, navigateTo }}>
+      {children}
+    </NavigationContext.Provider>
+  );
+};
+
+// Navbar Component
+const Navbar = () => {
+  const { isDark, toggleTheme } = useContext(ThemeContext);
+  const { currentPage, navigateTo } = useContext(NavigationContext);
+
+  return (
+    <nav className="bg-white dark:bg-gray-900 shadow-lg border-b border-gray-200 dark:border-gray-700 transition-colors duration-200">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex justify-between items-center h-16">
+          {/* Logo */}
+          <div className="flex items-center">
+            <Briefcase className="h-8 w-8 text-blue-600 dark:text-blue-400" />
+            <span className="ml-2 text-xl font-bold text-gray-900 dark:text-white">EMS</span>
+          </div>
+
+          {/* Navigation Links */}  
+          <div className="flex items-center space-x-8">  
+            <button  
+              onClick={() => navigateTo('home')}  
+              className={`px-3 py-2 rounded-md text-sm font-medium transition-colors duration-200 ${  
+                currentPage === 'home'  
+                  ? 'text-blue-600 dark:text-blue-400'  
+                  : 'text-gray-700 dark:text-gray-200 hover:text-blue-600 dark:hover:text-blue-400'  
+              }`}  
+            >  
+              Home  
+            </button>  
+            <button  
+              onClick={() => navigateTo('list')}  
+              className={`px-3 py-2 rounded-md text-sm font-medium transition-colors duration-200 ${  
+                currentPage === 'list'  
+                  ? 'text-blue-600 dark:text-blue-400'  
+                  : 'text-gray-700 dark:text-gray-200 hover:text-blue-600 dark:hover:text-blue-400'  
+              }`}  
+            >  
+              Employee List  
+            </button>  
+            <button  
+              onClick={() => navigateTo('add')}  
+              className="bg-blue-600 hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium flex items-center space-x-2 transition-colors duration-200"  
+            >  
+              <Plus className="h-4 w-4" />  
+              <span>Add Employee</span>  
+            </button>  
+              
+            {/* Dark Mode Toggle */}  
+            <button  
+              onClick={toggleTheme}  
+              className="p-2 rounded-lg bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors duration-200"  
+              aria-label="Toggle dark mode"  
+            >  
+              {isDark ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}  
+            </button>  
+          </div>  
+        </div>  
+      </div>  
+    </nav>
+  );
+};
+
+// Employee Card Component
+const EmployeeCard = ({ employee }) => {
+  return (
+    <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6 border border-gray-200 dark:border-gray-700 hover:shadow-lg transition-shadow duration-200">
+      <div className="flex items-center space-x-4">
+        <div className="bg-blue-100 dark:bg-blue-900 rounded-full p-3">
+          <User className="h-6 w-6 text-blue-600 dark:text-blue-400" />
+        </div>
+        <div>
+          <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
+            {employee.name}
+          </h3>
+          <p className="text-gray-600 dark:text-gray-300">
+            {employee.position}
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// Home Page Component (Page 1)
+const Home = () => {
+  const { employees } = useContext(EmployeeContext);
+  const { navigateTo } = useContext(NavigationContext);
+
+  return (
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 transition-colors duration-200">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div className="mb-8">
+          <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">
+            Employee Directory
+          </h1>
+          <p className="text-gray-600 dark:text-gray-300">
+            Manage your team members and their information
+          </p>
+        </div>
+
+        {/* Stats Section */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+          <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6 border border-gray-200 dark:border-gray-700">
+            <div className="flex items-center">
+              <div className="bg-blue-100 dark:bg-blue-900 rounded-full p-3">
+                <User className="h-6 w-6 text-blue-600 dark:text-blue-400" />
+              </div>
+              <div className="ml-4">
+                <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
+                  Total Employees
+                </h3>
+                <p className="text-2xl font-bold text-blue-600 dark:text-blue-400">
+                  {employees.length}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6 border border-gray-200 dark:border-gray-700">
+            <button
+              onClick={() => navigateTo('list')}
+              className="w-full flex items-center justify-center space-x-2 bg-gray-100 hover:bg-gray-200 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-900 dark:text-white px-4 py-3 rounded-lg font-medium transition-colors duration-200"
+            >
+              <Eye className="h-5 w-5" />
+              <span>View All Employees</span>
+            </button>
+          </div>
+
+          <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6 border border-gray-200 dark:border-gray-700">
+            <button
+              onClick={() => navigateTo('add')}
+              className="w-full flex items-center justify-center space-x-2 bg-blue-600 hover:bg-blue-700 text-white px-4 py-3 rounded-lg font-medium transition-colors duration-200"
+            >
+              <Plus className="h-5 w-5" />
+              <span>Add New Employee</span>
+            </button>
+          </div>
+        </div>
+
+        {employees.length === 0 ? (  
+          <div className="text-center py-12">  
+            <User className="h-16 w-16 text-gray-400 dark:text-gray-500 mx-auto mb-4" />  
+            <h3 className="text-lg font-medium text-gray-900 dark:text-white mb-2">  
+              No employees yet  
+            </h3>  
+            <p className="text-gray-500 dark:text-gray-400 mb-6">  
+              Get started by adding your first team member  
+            </p>  
+            <button  
+              onClick={() => navigateTo('add')}  
+              className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg font-medium inline-flex items-center space-x-2 transition-colors duration-200"  
+            >  
+              <Plus className="h-5 w-5" />  
+              <span>Add First Employee</span>  
+            </button>  
+          </div>  
+        ) : (  
+          <div>
+            <div className="flex justify-between items-center mb-6">
+              <h2 className="text-xl font-semibold text-gray-900 dark:text-white">
+                Recent Employees
+              </h2>
+              <button
+                onClick={() => navigateTo('list')}
+                className="text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300 font-medium"
+              >
+                View All →
+              </button>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">  
+              {employees.slice(0, 6).map((employee) => (  
+                <EmployeeCard key={employee.id} employee={employee} />  
+              ))}  
+            </div>
+          </div>
+        )}  
+      </div>  
+    </div>
+  );
+};
+
+// Add Employee Page Component (Page 2)
+const AddEmployee = () => {
+  const { addEmployee } = useContext(EmployeeContext);
+  const { navigateTo } = useContext(NavigationContext);
+  const [formData, setFormData] = useState({
+    name: '',
+    position: ''
+  });
+  const [errors, setErrors] = useState({});
+
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setFormData(prev => ({
+      ...prev,
+      [name]: value
+    }));
+
+    // Clear error when user starts typing  
+    if (errors[name]) {  
+      setErrors(prev => ({  
+        ...prev,  
+        [name]: ''  
+      }));  
+    }
+  };
+
+  const validateForm = () => {
+    const newErrors = {};
+
+    if (!formData.name.trim()) {  
+      newErrors.name = 'Name is required';  
+    } else if (formData.name.trim().length < 2) {  
+      newErrors.name = 'Name must be at least 2 characters';  
+    }  
+      
+    if (!formData.position.trim()) {  
+      newErrors.position = 'Position is required';  
+    } else if (formData.position.trim().length < 2) {  
+      newErrors.position = 'Position must be at least 2 characters';  
+    }  
+      
+    return newErrors;
+  };
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+
+    const newErrors = validateForm();  
+    if (Object.keys(newErrors).length > 0) {  
+      setErrors(newErrors);  
+      return;  
+    }  
+      
+    addEmployee({  
+      name: formData.name.trim(),  
+      position: formData.position.trim()  
+    });  
+      
+    // Reset form  
+    setFormData({ name: '', position: '' });  
+    setErrors({});  
+      
+    // Navigate back to home  
+    navigateTo('home');
+  };
+
+  return (
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 transition-colors duration-200">
+      <div className="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div className="mb-8">
+          <button
+            onClick={() => navigateTo('home')}
+            className="inline-flex items-center space-x-2 text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white mb-4 transition-colors duration-200"
+          >
+            <ArrowLeft className="h-4 w-4" />
+            <span>Back to Directory</span>
+          </button>
+
+          <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">  
+            Add New Employee  
+          </h1>  
+          <p className="text-gray-600 dark:text-gray-300">  
+            Fill in the details to add a new team member  
+          </p>  
+        </div>  
+          
+        <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md border border-gray-200 dark:border-gray-700">  
+          <div className="p-6 space-y-6">  
+            <div>  
+              <label   
+                htmlFor="name"   
+                className="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-2"  
+              >  
+                Full Name *  
+              </label>  
+              <input  
+                type="text"  
+                id="name"  
+                name="name"  
+                value={formData.name}  
+                onChange={handleChange}  
+                placeholder="Enter employee's full name"  
+                className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white dark:placeholder-gray-400 transition-colors duration-200 ${  
+                  errors.name   
+                    ? 'border-red-500 focus:ring-red-500 focus:border-red-500'   
+                    : 'border-gray-300 dark:border-gray-600'  
+                }`}  
+              />  
+              {errors.name && (  
+                <p className="mt-2 text-sm text-red-600 dark:text-red-400">  
+                  {errors.name}  
+                </p>  
+              )}  
+            </div>  
+              
+            <div>  
+              <label   
+                htmlFor="position"   
+                className="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-2"  
+              >  
+                Position *  
+              </label>  
+              <input  
+                type="text"  
+                id="position"  
+                name="position"  
+                value={formData.position}  
+                onChange={handleChange}  
+                placeholder="Enter job position"  
+                className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white dark:placeholder-gray-400 transition-colors duration-200 ${  
+                  errors.position   
+                    ? 'border-red-500 focus:ring-red-500 focus:border-red-500'   
+                    : 'border-gray-300 dark:border-gray-600'  
+                }`}  
+              />  
+              {errors.position && (  
+                <p className="mt-2 text-sm text-red-600 dark:text-red-400">  
+                  {errors.position}  
+                </p>  
+              )}  
+            </div>  
+              
+            <div className="flex space-x-4 pt-4">  
+              <button  
+                onClick={handleSubmit}  
+                className="flex-1 bg-blue-600 hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-600 text-white py-3 px-6 rounded-lg font-medium transition-colors duration-200"  
+              >  
+                Add Employee  
+              </button>  
+              <button  
+                onClick={() => navigateTo('home')}  
+                className="flex-1 bg-gray-200 hover:bg-gray-300 dark:bg-gray-600 dark:hover:bg-gray-500 text-gray-800 dark:text-gray-200 py-3 px-6 rounded-lg font-medium text-center transition-colors duration-200"  
+              >  
+                Cancel  
+              </button>  
+            </div>  
+          </div>  
+        </div>  
+      </div>  
+    </div>
+  );
+};
+
+// Employee List/Table Page Component (Page 3)
+const EmployeeList = () => {
+  const { employees, updateEmployee } = useContext(EmployeeContext);
+  const { navigateTo } = useContext(NavigationContext);
+  const [editingId, setEditingId] = useState(null);
+  const [editFormData, setEditFormData] = useState({ name: '', position: '' });
+
+  const handleEdit = (employee) => {
+    setEditingId(employee.id);
+    setEditFormData({ name: employee.name, position: employee.position });
+  };
+
+  const handleSave = (id) => {
+    if (editFormData.name.trim() && editFormData.position.trim()) {
+      updateEmployee(id, {
+        name: editFormData.name.trim(),
+        position: editFormData.position.trim()
+      });
+      setEditingId(null);
+      setEditFormData({ name: '', position: '' });
+    }
+  };
+
+  const handleCancel = () => {
+    setEditingId(null);
+    setEditFormData({ name: '', position: '' });
+  };
+
+  const handleEditChange = (e) => {
+    const { name, value } = e.target;
+    setEditFormData(prev => ({
+      ...prev,
+      [name]: value
+    }));
+  };
+
+  return (
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 transition-colors duration-200">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div className="mb-8">
+          <button
+            onClick={() => navigateTo('home')}
+            className="inline-flex items-center space-x-2 text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white mb-4 transition-colors duration-200"
+          >
+            <ArrowLeft className="h-4 w-4" />
+            <span>Back to Directory</span>
+          </button>
+
+          <div className="flex justify-between items-center">
+            <div>
+              <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">
+                Employee List
+              </h1>
+              <p className="text-gray-600 dark:text-gray-300">
+                View and edit all team members
+              </p>
+            </div>
+            <button
+              onClick={() => navigateTo('add')}
+              className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-medium inline-flex items-center space-x-2 transition-colors duration-200"
+            >
+              <Plus className="h-5 w-5" />
+              <span>Add Employee</span>
+            </button>
+          </div>
+        </div>
+
+        {employees.length === 0 ? (
+          <div className="text-center py-12">
+            <User className="h-16 w-16 text-gray-400 dark:text-gray-500 mx-auto mb-4" />
+            <h3 className="text-lg font-medium text-gray-900 dark:text-white mb-2">
+              No employees found
+            </h3>
+            <p className="text-gray-500 dark:text-gray-400 mb-6">
+              Get started by adding your first team member
+            </p>
+            <button
+              onClick={() => navigateTo('add')}
+              className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg font-medium inline-flex items-center space-x-2 transition-colors duration-200"
+            >
+              <Plus className="h-5 w-5" />
+              <span>Add First Employee</span>
+            </button>
+          </div>
+        ) : (
+          <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md border border-gray-200 dark:border-gray-700 overflow-hidden">
+            <div className="overflow-x-auto">
+              <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
+                <thead className="bg-gray-50 dark:bg-gray-700">
+                  <tr>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                      Employee
+                    </th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                      Position
+                    </th>
+                    <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                      Actions
+                    </th>
+                  </tr>
+                </thead>
+                <tbody className="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
+                  {employees.map((employee) => (
+                    <tr key={employee.id} className={`transition-all duration-200 ${
+                      editingId === employee.id 
+                        ? 'bg-amber-50 dark:bg-amber-900/20 border-2 border-amber-300 dark:border-amber-600' 
+                        : 'hover:bg-gray-50 dark:hover:bg-gray-700'
+                    }`}>
+                      <td className="px-6 py-4 whitespace-nowrap">
+                        {editingId === employee.id ? (
+                          <input
+                            type="text"
+                            name="name"
+                            value={editFormData.name}
+                            onChange={handleEditChange}
+                            className="w-full px-3 py-2 border-2 border-amber-400 dark:border-amber-500 rounded-md focus:ring-2 focus:ring-amber-500 focus:border-amber-500 bg-amber-50 dark:bg-amber-900/30 dark:text-white"
+                          />
+                        ) : (
+                          <div className="flex items-center">
+                            <div className="bg-blue-100 dark:bg-blue-900 rounded-full p-2 mr-4">
+                              <User className="h-4 w-4 text-blue-600 dark:text-blue-400" />
+                            </div>
+                            <div className="text-sm font-medium text-gray-900 dark:text-white">
+                              {employee.name}
+                            </div>
+                          </div>
+                        )}
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap">
+                        {editingId === employee.id ? (
+                          <input
+                            type="text"
+                            name="position"
+                            value={editFormData.position}
+                            onChange={handleEditChange}
+                            className="w-full px-3 py-2 border-2 border-amber-400 dark:border-amber-500 rounded-md focus:ring-2 focus:ring-amber-500 focus:border-amber-500 bg-amber-50 dark:bg-amber-900/30 dark:text-white"
+                          />
+                        ) : (
+                          <div className="text-sm text-gray-600 dark:text-gray-300">
+                            {employee.position}
+                          </div>
+                        )}
+                      </td>
+                      <td className={`px-6 py-4 whitespace-nowrap text-right text-sm font-medium ${
+                        editingId === employee.id 
+                          ? 'bg-amber-100 dark:bg-amber-900/40' 
+                          : ''
+                      }`}>
+                        {editingId === employee.id ? (
+                          <div className="flex justify-end space-x-2">
+                            <button
+                              onClick={() => handleSave(employee.id)}
+                              className="bg-green-600 hover:bg-green-700 text-white px-3 py-1 rounded text-xs transition-colors duration-200"
+                            >
+                              Save
+                            </button>
+                            <button
+                              onClick={handleCancel}
+                              className="bg-gray-600 hover:bg-gray-700 text-white px-3 py-1 rounded text-xs transition-colors duration-200"
+                            >
+                              Cancel
+                            </button>
+                          </div>
+                        ) : (
+                          <button
+                            onClick={() => handleEdit(employee)}
+                            className="text-blue-600 hover:text-blue-900 dark:text-blue-400 dark:hover:text-blue-300 inline-flex items-center space-x-1 transition-colors duration-200"
+                          >
+                            <Edit2 className="h-4 w-4" />
+                            <span>Edit</span>
+                          </button>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+// Main App Component
+const App = () => {
+  const { currentPage } = useContext(NavigationContext);
+
+  const renderCurrentPage = () => {
+    switch (currentPage) {
+      case 'add':
+        return <AddEmployee />;
+      case 'list':
+        return <EmployeeList />;
+      default:
+        return <Home />;
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 transition-colors duration-200">
+      <Navbar />
+      {renderCurrentPage()}
+    </div>
+  );
+};
+
+// Root App with all providers
+const EmployeeManagementSystem = () => {
+  return (
+    <ThemeProvider>
+      <EmployeeProvider>
+        <NavigationProvider>
+          <App />
+        </NavigationProvider>
+      </EmployeeProvider>
+    </ThemeProvider>
+  );
+};
+
+export default EmployeeManagementSystem;
